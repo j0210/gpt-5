@@ -1,0 +1,25 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>Prompts efectivos — ChatGPT-5</title><link rel="stylesheet" href="styles.css"/></head>
+<body><header><div class="container hero"><div class="badge">Herramienta • ChatGPT-5</div><h1 class="title">Generador de <span class="grad">prompts efectivos</span></h1><p class="small">Formato profesional para consultas claras.</p><div class="nav"><a href="index.html">← Inicio</a><a href="apps.html">Apps</a><a href="agente.html">Agente</a><a href="gpt.html">GPT</a></div></div></header>
+<div class="container layout"><aside class="panel card"><h2>Formato</h2><p class="small">Cuanto más específico seas, mejor.</p>
+<label>Rol / Contexto</label><input id="role" value="Eres un técnico en informática de gestión policial.">
+<label>Audiencia</label><input id="audience" value="Personal administrativo con conocimientos básicos.">
+<label>Objetivo principal</label><textarea id="goal">Crear una guía para compartir una impresora en red entre Windows 10 y Windows 7.</textarea>
+<div class="row"><div><label>Formato de salida</label><input id="format" value="Pasos numerados con notas técnicas al final"></div><div><label>Tono</label><input id="tone" value="español claro, directo y profesional"></div></div>
+<label>Restricciones</label><textarea id="constraints">Máximo 10 pasos; incluir advertencias de seguridad y compatibilidad.</textarea>
+<label>Ejemplos (opcional)</label><textarea id="examples" placeholder="Entrada...&#10;Salida ideal..."></textarea>
+<label>Criterios de calidad</label><textarea id="quality">Debe cubrir todos los pasos, ser comprobable y sin ambigüedades.</textarea>
+<label>Instrucciones extra</label><input id="extras" value="Si falta información, pide aclaraciones antes de responder">
+<div class="btns"><button class="btn-primary" id="btnGenerate">Generar</button><button id="btnCopy">Copiar</button><button id="btnClear">Limpiar</button><small id="status" class="status"></small></div>
+</aside>
+<section class="panel card"><h2>Prompt generado</h2><pre id="output" class="code" aria-live="polite"></pre><small class="small">Tip: añade “Reintenta considerando: …”.</small></section></div>
+<footer>© <span id="year"></span> Prompts efectivos — ChatGPT-5</footer>
+<script>
+const $=id=>document.getElementById(id);
+function norm(s,l){if(!s)return'';const t=(''+s).trim();if(!t)return'';const line=l?(l+': '+t):t;return line.replace(/\s+\n/g,'\n').replace(/\.+$/,'.');}
+function build(){const miss=[];if(!$('role').value.trim())miss.push('Rol');if(!$('goal').value.trim())miss.push('Objetivo');if(!$('format').value.trim())miss.push('Formato');$('status').textContent=miss.length?('Faltan: '+miss.join(', ')):'OK';$('status').className='status '+(miss.length?'warn':'ok');const p=[];p.push(norm($('role').value,'Rol / Contexto'));p.push(norm($('audience').value,'Audiencia'));p.push(norm($('goal').value,'Objetivo principal'));p.push(norm($('format').value,'Formato de salida'));p.push(norm($('tone').value,'Tono'));p.push(norm($('constraints').value,'Restricciones'));if($('examples').value.trim())p.push(norm($('examples').value,'Ejemplos'));p.push(norm($('quality').value,'Criterios de calidad'));if($('extras').value.trim())p.push(norm($('extras').value,'Instrucciones extra'));p.push('Checklist de QA:\n- [ ] Cubre todos los puntos.\n- [ ] Sigue el formato requerido.\n- [ ] Incluye advertencias y riesgos.\n- [ ] Cita fuentes cuando aplica.\n- [ ] Propone verificación independiente.');$('output').textContent=p.filter(Boolean).join('\n');}
+function copyOut(){const t=$('output').textContent.trim();if(!t){$('status').textContent='Nada para copiar';$('status').className='status warn';return;}navigator.clipboard.writeText(t).then(()=>{$('status').textContent='¡Copiado!';$('status').className='status ok';setTimeout(()=>$('status').textContent='',1200);}).catch(()=>{$('status').textContent='No se pudo copiar';$('status').className='status err';});}
+document.getElementById('btnGenerate').addEventListener('click', build);
+document.getElementById('btnCopy').addEventListener('click', copyOut);
+document.getElementById('btnClear').addEventListener('click', ()=>{['role','audience','goal','format','tone','constraints','examples','quality','extras'].forEach(id=>$(id).value='');build();});
+document.getElementById('year').textContent=new Date().getFullYear();build();
+</script></body></html>

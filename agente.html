@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>Modo Agente — ChatGPT-5</title><link rel="stylesheet" href="styles.css"/></head>
+<body><header><div class="container hero"><div class="badge">Herramienta • ChatGPT-5</div><h1 class="title">Prompts para <span class="grad">Modo Agente</span></h1><p class="small">Misión, herramientas, políticas, memoria, paradas y salida.</p><div class="nav"><a href="index.html">← Inicio</a><a href="prompts.html">Prompts efectivos</a><a href="apps.html">Apps</a><a href="gpt.html">GPT</a></div></div></header>
+<div class="container layout"><aside class="panel card"><h2>Configuración</h2>
+<label>Persona</label><input id="persona" value="Agente Investigador Técnico">
+<label>Misión</label><textarea id="mission">Investigar un tema acotado y devolver un informe con citas y acciones sugeridas.</textarea>
+<div class="row"><div><label>Autonomía</label><select id="autonomy"><option>asistido (pide confirmación)</option><option>semi-autónomo (confirma acciones críticas)</option><option>autónomo (dentro de límites)</option></select></div><div><label>Máx. ciclos</label><input id="maxSteps" value="8"></div></div>
+<label>Entorno/Contexto</label><textarea id="environment">Sin credenciales; puede usar web y leer archivos provistos por el usuario.</textarea>
+<label>Herramientas (JSON)</label><textarea id="tools">[{"name":"web.search","desc":"Buscar","input":{"q":"string"}},{"name":"file.read","desc":"Leer archivo","input":{"path":"string"}}]</textarea>
+<div class="row"><div><label>Política de herramientas</label><textarea id="toolPolicy">Usa la herramienta mínima necesaria; justifica; confirma acciones críticas.</textarea></div><div><label>Restricciones</label><textarea id="constraints">No datos personales; no credenciales; respetar leyes; no acciones irreversibles.</textarea></div></div>
+<div class="row"><div><label>Formato de observación</label><input id="observation" value="OBSERVATION: &lt;resumen verificable&gt;"></div><div><label>Formato de acción</label><input id="actionFmt" value='ACTION: {"tool":"web.search","input":{"q":"..."}}'></div></div>
+<div class="row"><div><label>Memoria</label><textarea id="memory">Recordar decisiones, fuentes y variables; olvidar detalles sensibles; resumir cada 3 ciclos.</textarea></div><div><label>Paradas/Éxito</label><textarea id="stops">Parar si se cumple la misión, no hay nuevas evidencias o se alcanza el límite.</textarea></div></div>
+<div class="row"><div><label>Reintentos</label><textarea id="retries">Hasta 2 reintentos con backoff; cambiar herramienta o input; registrar causa.</textarea></div><div><label>Salida final</label><input id="outputFmt" value="Resumen ejecutivo, evidencias citadas, acciones sugeridas, límites y próximos pasos"></div></div>
+<label>Ejemplos (opcional)</label><textarea id="examples"></textarea>
+<label>Criterios de evaluación</label><textarea id="metrics">Cobertura; citabilidad; economía de acciones; cumplimiento; claridad.</textarea>
+<label>Instrucciones extra</label><input id="extras" value="Antes de cada acción, valida si ya hay evidencia suficiente.">
+<div class="btns"><button class="btn-primary" id="btnGenerate">Generar</button><button id="btnCopy">Copiar</button><button id="btnClear">Limpiar</button><small id="status" class="status"></small></div></aside>
+<section class="panel card"><h2>Prompt generado</h2><pre id="output" class="code" aria-live="polite"></pre><h3 style="margin-top:18px">Checklist QA</h3><pre id="qa" class="code">- [ ] Misión y límites de autonomía definidos.
+- [ ] Herramientas y entradas claramente especificadas.
+- [ ] Políticas de herramientas y seguridad explícitas.
+- [ ] Formatos de observación y acción consistentes.
+- [ ] Paradas y criterios de evaluación establecidos.
+- [ ] Salida final con evidencias y próximos pasos.</pre>
+<h3 style="margin-top:18px">Pseudoflujo</h3><pre class="code small">LOOP (hasta máx. ciclos o condición de parada)
+1) PLAN → 2) ACTION → 3) OBSERVATION → 4) MEMORY → 5) CHECK.
+Si falla una acción → aplicar política de reintentos.</pre></section></div>
+<footer>© <span id="year"></span> Modo Agente — ChatGPT-5</footer>
+<script>
+const $=id=>document.getElementById(id);
+const ids=['persona','mission','autonomy','maxSteps','environment','tools','toolPolicy','constraints','observation','actionFmt','memory','stops','retries','outputFmt','examples','metrics','extras'];
+const el={}; ids.forEach(k=>el[k]=$(k)); const out=$('output'), status=$('status'), qa=$('qa');
+function norm(s,l){if(!s)return'';const t=(''+s).trim();if(!t)return'';return(l?l+': ':'')+t.replace(/\s+\n/g,'\n').replace(/\.+$/,'.');}
+function build(){const miss=[]; if(!el.persona.value.trim())miss.push('Persona'); if(!el.mission.value.trim())miss.push('Misión'); if(!el.tools.value.trim())miss.push('Herramientas'); if(!el.outputFmt.value.trim())miss.push('Salida final'); status.textContent=miss.length?('Faltan: '+miss.join(', ')):'OK'; status.className='status '+(miss.length?'warn':'ok'); const p=[]; p.push(`Eres "${el.persona.value.trim()}". Modo agente: percepción → decisión → acción.`); p.push(norm(el.mission.value,'Misión')); p.push(norm(el.autonomy.value+` — máx. ciclos: ${el.maxSteps.value.trim()||'N/A'}`,'Autonomía')); p.push(norm(el.environment.value,'Entorno/Contexto')); p.push('Herramientas (JSON):\n'+el.tools.value.trim()); p.push(norm(el.toolPolicy.value,'Política de herramientas')); p.push(norm(el.constraints.value,'Restricciones')); p.push(norm(el.observation.value,'Formato de observación')); p.push(norm(el.actionFmt.value,'Formato de acción')); p.push(norm(el.memory.value,'Política de memoria')); p.push(norm(el.stops.value,'Paradas/Éxito')); p.push(norm(el.retries.value,'Reintentos')); p.push(norm(el.metrics.value,'Criterios de evaluación')); p.push(norm(el.outputFmt.value,'Formato de salida final')); if(el.examples.value.trim()) p.push(norm(el.examples.value,'Ejemplos')); if(el.extras.value.trim()) p.push(norm(el.extras.value,'Instrucciones extra')); p.push('Incluye esta checklist de QA y explica cómo la cumples:'); p.push(qa.textContent.trim()); out.textContent=p.filter(Boolean).join('\n');}
+function copyOut(){const t=out.textContent.trim(); if(!t){status.textContent='Nada para copiar'; status.className='status warn'; return;} navigator.clipboard.writeText(t).then(()=>{status.textContent='¡Copiado!'; status.className='status ok'; setTimeout(()=>status.textContent='',1200);}).catch(()=>{status.textContent='No se pudo copiar'; status.className='status err';});}
+function clearAll(){Object.keys(el).forEach(k=>el[k].value=''); el.autonomy.value='asistido (pide confirmación)'; el.maxSteps.value='6'; build();}
+document.getElementById('btnGenerate').addEventListener('click', build);
+document.getElementById('btnCopy').addEventListener('click', copyOut);
+document.getElementById('btnClear').addEventListener('click', clearAll);
+document.getElementById('year').textContent=new Date().getFullYear(); build();
+</script></body></html>

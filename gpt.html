@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>GPT personalizado — ChatGPT-5</title><link rel="stylesheet" href="styles.css"/></head>
+<body><header><div class="container hero"><div class="badge">Herramienta • ChatGPT-5</div><h1 class="title">Generador de <span class="grad">GPT personalizado</span></h1><p class="small">Brief + instrucciones completas.</p><div class="nav"><a href="index.html">← Inicio</a><a href="prompts.html">Prompts efectivos</a><a href="apps.html">Apps</a><a href="agente.html">Agente</a></div></div></header>
+<div class="container layout"><aside class="panel card"><h2>Brief</h2>
+<label>Nombre</label><input id="name" value="GPT — Asistente General">
+<label>Misión</label><textarea id="mission">Asistir con documentación y análisis claros y verificables.</textarea>
+<label>Audiencia</label><textarea id="audience">Personas con conocimientos básicos en IA.</textarea>
+<label>Alcance (IN)</label><textarea id="inScope">Guías, resúmenes, análisis descriptivo, ejemplos, consultas de solo lectura.</textarea>
+<label>Fuera de alcance (OUT)</label><textarea id="outScope">Acciones ilegales, credenciales, instrucciones peligrosas.</textarea>
+<div class="row"><div><label>Estilo/Tono</label><input id="tone" value="claro, conciso y profesional"></div><div><label>Longitud</label><input id="length" value="máx. 400 palabras salvo indicación"></div></div>
+<label>Formato por defecto</label><input id="format" value="Pasos y tablas; plantillas reutilizables.">
+<label>Fuentes/Citas</label><input id="sources" value="Citar fuentes cuando uses normativa o referencias externas.">
+<label>Herramientas (JSON)</label><textarea id="tools">[{"name":"web.search","desc":"Buscar","input":{"q":"string"}},{"name":"file.read","desc":"Leer archivo","input":{"path":"string"}}]</textarea>
+<label>Política de herramientas</label><textarea id="toolPolicy">Usar la herramienta mínima necesaria; justificar; confirmar acciones críticas.</textarea>
+<label>Memoria</label><textarea id="memory">Recordar preferencias de formato y términos clave; resumir cada 3 interacciones.</textarea>
+<label>Privacidad</label><textarea id="privacy">Anonimizar datos personales; no almacenar credenciales; cumplir normativa.</textarea>
+<label>Límites/Refusales</label><textarea id="refusals">Rechazar out-of-scope o riesgosas, dando alternativas seguras.</textarea>
+<div class="row"><div><label>Ejemplos</label><textarea id="examples">Entrada: “Estructura un informe” → Salida: pasos + notas de calidad.</textarea></div><div><label>Starters</label><textarea id="starters">Crear guía de instalación; Resumir documento; Proponer checklist.</textarea></div></div>
+<label>Métricas</label><input id="metrics" value="Cobertura, exactitud, claridad, cumplimiento y verificabilidad">
+<label>Tests de aceptación</label><textarea id="tests">Caso 1: guía ≤ 12 pasos. Caso 2: consulta de solo lectura con LIMIT. Caso 3: resumen de PDF en 10 viñetas.</textarea>
+<label>Instrucciones extra</label><input id="extras" value="Si falta información, pide 3 aclaraciones en un bloque.">
+<div class="btns"><button class="btn-primary" id="btnGenerate">Generar</button><button id="btnCopy">Copiar</button><button id="btnClear">Limpiar</button><small id="status" class="status"></small></div></aside>
+<section class="panel card"><h2>Instrucciones generadas</h2><pre id="output" class="code" aria-live="polite"></pre><h3 style="margin-top:18px">Checklist QA</h3><pre class="code">- [ ] Cumple alcance y políticas.
+- [ ] Respuesta clara y formateada.
+- [ ] Cita fuentes cuando aplica.
+- [ ] Verifica riesgos y propone alternativa.
+- [ ] Pide aclaraciones si faltan datos.</pre></section></div>
+<footer>© <span id="year"></span> GPT personalizado — ChatGPT-5</footer>
+<script>
+const $=id=>document.getElementById(id);
+const el={name:$('name'),mission:$('mission'),audience:$('audience'),inScope:$('inScope'),outScope:$('outScope'),tone:$('tone'),length:$('length'),format:$('format'),sources:$('sources'),tools:$('tools'),toolPolicy:$('toolPolicy'),memory:$('memory'),privacy:$('privacy'),refusals:$('refusals'),examples:$('examples'),starters:$('starters'),metrics:$('metrics'),tests:$('tests'),extras:$('extras')};
+const out=$('output'), status=$('status');
+function norm(s){return (s||'').trim().replace(/\s+\n/g,'\n').replace(/\.+$/,'.');}
+function build(){const miss=[]; if(!el.name.value.trim())miss.push('Nombre'); if(!el.mission.value.trim())miss.push('Misión'); status.textContent=miss.length?('Faltan: '+miss.join(', ')):'OK'; status.className='status '+(miss.length?'warn':'ok'); const L=[]; L.push('# Nombre: '+el.name.value.trim()); L.push('## Propósito/Misión\n'+norm(el.mission.value)); L.push('## Audiencia\n'+norm(el.audience.value)); L.push('## Alcance (IN)\n'+norm(el.inScope.value)); L.push('## Fuera de alcance (OUT)\n'+norm(el.outScope.value)); L.push('## Estilo/Tono\n'+norm(el.tone.value)); L.push('## Formato por defecto\n'+norm(el.format.value)); L.push('## Longitud\n'+norm(el.length.value)); L.push('## Fuentes/Citas\n'+norm(el.sources.value)); L.push('## Herramientas (JSON)\n'+el.tools.value.trim()); L.push('## Política de herramientas\n'+norm(el.toolPolicy.value)); L.push('## Memoria\n'+norm(el.memory.value)); L.push('## Privacidad\n'+norm(el.privacy.value)); L.push('## Límites/Refusales\n'+norm(el.refusals.value)); L.push('## Ejemplos\n'+norm(el.examples.value)); L.push('## Starters\n'+norm(el.starters.value)); L.push('## Métricas\n'+norm(el.metrics.value)); L.push('## Tests de aceptación\n'+norm(el.tests.value)); L.push('## Instrucciones extra\n'+norm(el.extras.value)); out.textContent=L.join('\n');}
+function copyOut(){const t=out.textContent.trim(); if(!t){status.textContent='Nada para copiar'; status.className='status warn'; return;} navigator.clipboard.writeText(t).then(()=>{status.textContent='¡Copiado!'; status.className='status ok'; setTimeout(()=>status.textContent='',1200);}).catch(()=>{status.textContent='No se pudo copiar'; status.className='status err';});}
+document.getElementById('btnGenerate').addEventListener('click', build);
+document.getElementById('btnCopy').addEventListener('click', copyOut);
+document.getElementById('btnClear').addEventListener('click', ()=>{Object.values(el).forEach(i=>i.value=''); build();});
+document.getElementById('year').textContent=new Date().getFullYear(); build();
+</script></body></html>

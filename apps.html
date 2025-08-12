@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>Apps — ChatGPT-5</title><link rel="stylesheet" href="styles.css"/></head>
+<body><header><div class="container hero"><div class="badge">Herramienta • ChatGPT-5</div><h1 class="title">Prompts para <span class="grad">creación de apps</span></h1><p class="small">Stack, arquitectura, datos, NFR, seguridad, pruebas y despliegue.</p><div class="nav"><a href="index.html">← Inicio</a><a href="prompts.html">Prompts efectivos</a><a href="agente.html">Agente</a><a href="gpt.html">GPT</a></div></div></header>
+<div class="container layout"><aside class="panel card"><h2>Formato</h2>
+<label>Tipo de app</label><select id="appType"><option>Web</option><option>Escritorio</option><option>Móvil</option><option>CLI / Script</option><option>API / Backend</option></select>
+<div class="row"><div><label>Lenguaje / Framework</label><input id="stack" value="Python + PyQt6 + SQLite"></div><div><label>Plataforma / SO</label><input id="platform" value="Windows 10/11"></div></div>
+<label>Descripción</label><textarea id="summary">Aplicación local de inventario con CRUD y buscador, sin internet.</textarea>
+<label>Funciones</label><textarea id="features">Alta/Baja/Edición; Búsqueda y filtros; Exportar PDF/Excel; Importar CSV/Excel; Modo oscuro</textarea>
+<label>Modelo de datos</label><textarea id="dataModel">Insumo(id, sistema, marca, modelo, dependencia, codigo, cantidad, creado_en)</textarea>
+<div class="row"><div><label>Persistencia</label><input id="persistence" value="SQLite local (.db)"></div><div><label>Arquitectura</label><input id="arch" value="MVC simple; UI/Lógica/Datos"></div></div>
+<label>Integraciones</label><input id="integrations" placeholder="ReportLab, OpenPyXL, Requests">
+<label>NFR</label><textarea id="nfr">UI en español, moderna y responsiva; rendimiento aceptable; offline.</textarea>
+<label>Seguridad</label><textarea id="security">Validación; sanitización; roles básicos; logs; no exponer credenciales.</textarea>
+<div class="row"><div><label>Pruebas</label><input id="tests" value="CRUD y buscador; import/export"></div><div><label>Despliegue</label><input id="deploy" value="Paquete instalable; instrucciones"></div></div>
+<label>Entregables</label><input id="deliverables" value="Código base; scripts SQL; manual; README">
+<div class="row"><div><label>Formato de salida</label><input id="outFormat" value="Requisitos, arquitectura, esquema DB, código base, instrucciones, pruebas"></div><div><label>Tono</label><input id="tone" value="claro, conciso, profesional"></div></div>
+<label>Ejemplos (opcional)</label><textarea id="examples"></textarea>
+<label>Criterios de aceptación</label><textarea id="accept">App inicia; CRUD y buscador OK; export/import OK; UI en español; pruebas pasan.</textarea>
+<label>Instrucciones extra</label><input id="extras" value="Si falta información, pide aclaraciones antes de responder">
+<div class="btns"><button class="btn-primary" id="btnGenerate">Generar</button><button id="btnCopy">Copiar</button><button id="btnClear">Limpiar</button><small id="status" class="status"></small></div></aside>
+<section class="panel card"><h2>Prompt generado</h2><pre id="output" class="code" aria-live="polite"></pre><h3 style="margin-top:18px">Checklist QA</h3><pre id="qa" class="code">- [ ] Cubre requisitos funcionales y no funcionales.
+- [ ] Sigue la arquitectura y el stack indicados.
+- [ ] Incluye esquema de base de datos y código base mínimo ejecutable.
+- [ ] Añade instrucciones de ejecución y despliegue.
+- [ ] Incluye pruebas básicas y datos de ejemplo.
+- [ ] Señala riesgos y alternativas.</pre></section></div>
+<footer>© <span id="year"></span> Apps — ChatGPT-5</footer>
+<script>
+const $=id=>document.getElementById(id);
+const ids=['appType','stack','platform','summary','features','dataModel','persistence','arch','integrations','nfr','security','tests','deploy','deliverables','outFormat','tone','examples','accept','extras'];
+const el={}; ids.forEach(k=>el[k]=$(k)); const out=$('output'), status=$('status'), qa=$('qa');
+function norm(s,l){if(!s)return'';const t=(''+s).trim();if(!t)return'';return(l?l+': ':'')+t.replace(/\s+\n/g,'\n').replace(/\.+$/,'.');}
+function build(){const miss=[]; if(!el.stack.value.trim())miss.push('Lenguaje/Framework'); if(!el.summary.value.trim())miss.push('Descripción'); if(!el.features.value.trim())miss.push('Funciones'); if(!el.dataModel.value.trim())miss.push('Modelo de datos'); if(!el.outFormat.value.trim())miss.push('Formato de salida'); status.textContent=miss.length?('Faltan: '+miss.join(', ')):'OK'; status.className='status '+(miss.length?'warn':'ok'); const p=[]; p.push(`Actúa como arquitecto y desarrollador senior para una app ${el.appType.value}.`); p.push(norm(el.stack.value,'Stack/Lenguaje')); p.push(norm(el.platform.value,'Plataforma/SO')); p.push(norm(el.summary.value,'Descripción del proyecto')); p.push(norm(el.features.value,'Funciones principales (lista)')); p.push(norm(el.dataModel.value,'Modelo de datos')); p.push(norm(el.persistence.value,'Persistencia')); p.push(norm(el.arch.value,'Arquitectura')); p.push(norm(el.integrations.value,'Integraciones')); p.push(norm(el.nfr.value,'Requisitos no funcionales')); p.push(norm(el.security.value,'Seguridad y cumplimiento')); p.push(norm(el.tests.value,'Pruebas')); p.push(norm(el.deploy.value,'Despliegue')); p.push(norm(el.deliverables.value,'Entregables')); p.push(norm(el.outFormat.value,'Formato de salida esperado')); p.push(norm(el.tone.value,'Tono y nivel')); if(el.examples.value.trim()) p.push(norm(el.examples.value,'Ejemplos de referencia')); p.push(norm(el.accept.value,'Criterios de aceptación')); if(el.extras.value.trim()) p.push(norm(el.extras.value,'Instrucciones extra')); p.push('Adjunta la checklist de QA y marca cómo la cumples.'); p.push(qa.textContent.trim()); out.textContent=p.filter(Boolean).join('\n');}
+function copyOut(){const t=out.textContent.trim(); if(!t){status.textContent='Nada para copiar'; status.className='status warn'; return;} navigator.clipboard.writeText(t).then(()=>{status.textContent='¡Copiado!'; status.className='status ok'; setTimeout(()=>status.textContent='',1200);}).catch(()=>{status.textContent='No se pudo copiar'; status.className='status err';});}
+function clearAll(){Object.keys(el).forEach(k=>el[k].value=''); el.appType.value='Web'; build();}
+document.getElementById('btnGenerate').addEventListener('click', build);
+document.getElementById('btnCopy').addEventListener('click', copyOut);
+document.getElementById('btnClear').addEventListener('click', clearAll);
+document.getElementById('year').textContent=new Date().getFullYear(); build();
+</script></body></html>
